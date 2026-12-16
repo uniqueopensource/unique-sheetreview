@@ -2,23 +2,21 @@
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/uniqueopensource/unique-sheetreview/blob/main/SheetReview.ipynb) [![Launch Jupyter](https://img.shields.io/badge/Jupyter-launch-F37626?logo=jupyter&logoColor=white)](https://mybinder.org/v2/gh/uniqueopensource/unique-sheetreview/main?urlpath=lab%2Ftree%2FSheetReview.ipynb) [![Open in VS Code](https://img.shields.io/badge/VS_Code-open-007ACC)](https://vscode.dev/github/uniqueopensource/unique-sheetreview/blob/main/SheetReview.ipynb)
 
-## Install the interface by name
-
-Run `%pip -q install --upgrade unique-interface` in a notebook to update the notebook interface. [Unique Interface examples and documentation](https://github.com/uniqueopensource/unique-interface#readme)
-
 ## Run the notebook
 
-Run the notebook to open the file picker. Select a CSV or XLSX, click **Review file**, then download the marked workbook. A separate cell includes a runnable sample. The Jupyter badge launches Binder, a public hosted service. For local files, download [SheetReview.ipynb](https://raw.githubusercontent.com/uniqueopensource/unique-sheetreview/main/SheetReview.ipynb) and open it in local JupyterLab. The VS Code badge opens the notebook editor. Select a Python kernel or open the notebook in desktop VS Code to execute it.
+In Colab, run the install cell and then the upload cell. Click **Choose Files** and pick one CSV or XLSX. The upload cell waits for Colab to finish receiving the file, reviews it automatically, and downloads the annotated workbook. There is no separate **Review file** button in Colab. Run the upload cell again to review another file. If your browser blocks the download, use the printed workbook path to find and download it from Colab’s **Files** panel. Use the sample cell to try the scanner without uploading a file. Your input is processed in the connected Colab runtime.
 
-Install the notebook extra with `python -m pip install "unique-sheetreview[notebook]"`. In a Python notebook, run:
+In JupyterLab or the desktop VS Code notebook editor, select a Python kernel and run the same notebook. Select a CSV or XLSX in the SheetReview widget, click **Review file**, then download the marked workbook. The Jupyter badge launches Binder, a public hosted service. For a local runtime, download [SheetReview.ipynb](https://raw.githubusercontent.com/uniqueopensource/unique-sheetreview/main/SheetReview.ipynb).
+
+To use the widget in a notebook of your own, install the notebook extra with `python -m pip install "unique-sheetreview[notebook]"`. In a Python notebook, run:
 
 ```python
 from unique_sheetreview.notebook import launch_review
 
-panel = launch_review()
+review = launch_review()
 ```
 
-The interface is provided by [Unique Interface](https://github.com/uniqueopensource/unique-interface). The original [cell-based example](https://github.com/uniqueopensource/unique-sheetreview/blob/main/Quickstart.ipynb) is also available.
+The Jupyter widget is provided by [Unique Interface](https://github.com/uniqueopensource/unique-interface#readme). The [cell-based quickstart](https://github.com/uniqueopensource/unique-sheetreview/blob/main/Quickstart.ipynb) is also available.
 
 Give SheetReview a CSV or Excel file and get a list of data-quality issues with the sheet, cell, priority, and suggested fix. Export the findings as an Excel copy with highlighted cells and comments for the person who supplied the data.
 
