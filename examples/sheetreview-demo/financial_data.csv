@@ -1,0 +1,4 @@
+Period,Inst_sector,Descriptor,Asset_liability_code,Values
+2026-Q1,Private,Equity,AL_101,500000
+2026-Q1,Public,Debt,AL_101,250000
+,Private,Cash,AL_102,100000
