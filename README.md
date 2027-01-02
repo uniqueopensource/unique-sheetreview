@@ -139,7 +139,15 @@ report = scan(
 
 Values that do not match get a `pattern_mismatch` finding; blank values are skipped (add a `required` rule if blanks should also be reported). Patterns are compiled before the scan starts, so an invalid pattern raises `ValueError` naming the column instead of failing halfway through. Matching has a time limit of 5 seconds in total for all values of one column, so a slow pattern such as `(a+)+` stops the scan with a `ValueError` naming the column instead of hanging.
 
-Use `report.findings` to integrate with an upload form. Each finding has `severity`, `sheet`, `cell`, `code`, and `message`. Use `scan(path, sheet="Orders")` to restrict an Excel scan to one worksheet. By default the scanner runs on all worksheets, applying the same rules to each. Header rule names ignore case and surrounding spaces. Headers with leading or trailing spaces receive a `header_whitespace` finding at the header cell; matching still uses the trimmed name. Unique checks compare typed values exactly and skip blanks. Add a required rule when blanks should also be reported.
+Use `report.findings` to integrate with an upload form. Each finding has `severity`, `sheet`, `cell`, `code`, and `message`. Use `scan(path, sheet="Orders")` to restrict an Excel scan to one worksheet. By default the scanner runs on all worksheets, applying the same rules to each. Header rule names ignore case and surrounding spaces. Headers with leading or trailing spaces receive a `header_whitespace` finding at the header cell; matching still uses the trimmed name. Unique checks skip blanks and compare typed values exactly by default. Add a required rule when blanks should also be reported.
+
+To also catch similar entries such as `ann@example.com` and `Ann@Example.com `, opt in when calling `scan`:
+
+```python
+report = scan("contacts.csv", unique="Email", normalize_unique=True)
+```
+
+This ignores case and surrounding whitespace in text for all columns listed in `unique`. It keeps spaces inside the text and compares numbers and formulas exactly. The `unique` finding explains when values are only similar. The review copy keeps the original spelling and spaces.
 
 For example, if B2 contains `=A2*2` and B4 contains `=A4*2`, SheetReview expects `=A3*2` in B3. A fixed value or a different formula there gets an `inconsistent_formula` finding. Both neighboring formulas must agree when copied to that row. This skips blanks, trailing totals and formulas that openpyxl cannot translate. Review intentional exceptions before changing them.
 

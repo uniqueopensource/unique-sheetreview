@@ -242,8 +242,12 @@ def _compile_patterns(patterns):
     return compiled
 
 
-def scan(path, *, required=(), unique=(), outliers=(), patterns=None, sheet=None, delimiter=None):
-    """Inspect row-one headers and subsequent records, optionally on one sheet."""
+def scan(path, *, required=(), unique=(), normalize_unique=False, outliers=(),
+         patterns=None, sheet=None, delimiter=None):
+    """Inspect row-one headers and subsequent records, optionally on one sheet.
+
+    Set normalize_unique=True to ignore case and outer whitespace in unique text columns.
+    """
     patterns = _compile_patterns(patterns)
     spent = Counter()
     source = Path(path)
@@ -293,10 +297,17 @@ def scan(path, *, required=(), unique=(), outliers=(), patterns=None, sheet=None
                         flag(c, "High", "required", "Enter the required value.")
                     continue
                 if name in unique:
-                    key = (type(value), value)
+                    if normalize_unique and c.data_type == "s":
+                        key = ("text", value.strip().casefold())
+                    else:
+                        key = (type(value), value)
                     previous = seen[c.column].setdefault(key, c)
                     if previous != c:
-                        msg = "This value repeats in a column declared unique."
+                        if normalize_unique and previous.value != value:
+                            msg = ("This value is similar to another in this column. "
+                                   "They match if you ignore case and surrounding spaces.")
+                        else:
+                            msg = "This value repeats in a column declared unique."
                         if previous.coordinate not in repeated:
                             flag(previous, "High", "unique", msg)
                             repeated.add(previous.coordinate)
