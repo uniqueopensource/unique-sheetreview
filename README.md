@@ -13,7 +13,6 @@ Get back a marked-up copy of the workbook.
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/uniqueopensource/unique-sheetreview/blob/bf3832f723a7a3389bd642cfe7d8ecf5fcc22d03/SheetReview.ipynb)
 [![Launch Jupyter](https://img.shields.io/badge/Jupyter-launch-F37626?logo=jupyter&logoColor=white)](https://mybinder.org/v2/gh/uniqueopensource/unique-sheetreview/bf3832f723a7a3389bd642cfe7d8ecf5fcc22d03?urlpath=lab%2Ftree%2FSheetReview.ipynb)
 [![Open in VS Code](https://img.shields.io/badge/VS_Code-open-007ACC)](https://vscode.dev/github/uniqueopensource/unique-sheetreview/blob/bf3832f723a7a3389bd642cfe7d8ecf5fcc22d03/SheetReview.ipynb)
-[![GitHub stars](https://img.shields.io/github/stars/uniqueopensource/unique-sheetreview?logo=github&label=stars&color=F5B301)](https://github.com/uniqueopensource/unique-sheetreview/stargazers)
 [![License](https://img.shields.io/badge/license-MIT-2EA44F)](LICENSE)
 
 </div>
