@@ -130,6 +130,26 @@ class ScanTests(unittest.TestCase):
                 self.assertTrue(all(f.message in reviewed[f.cell].comment.text for f in spaces))
                 self.assertEqual(path.read_bytes(), original)
 
+    def test_csv_review_preserves_line_count_but_checks_original_values(self):
+        path = self.folder / "addresses.csv"
+        data = b'ID,Address,Note\r\n001,"A\r\nB","=A\r\nB"\r\n002,"A\nB","C\r\n\r\nD"\r\n'
+        path.write_bytes(data)
+        report = scan(path, unique=["Address"], patterns={"Address": r"A\r\nB"})
+        self.assertEqual([(f.cell, f.code) for f in report.findings], [("B3", "pattern_mismatch")])
+
+        for name in ("first.xlsx", "second.xlsx"):
+            book = load_workbook(report.save_review_copy(self.folder / name))
+            try:
+                ws = book.active
+                self.assertEqual(ws["B2"].value, "A\nB")
+                self.assertEqual(ws["B3"].value, "A\nB")
+                self.assertEqual(ws["C2"].value, "=A\nB")
+                self.assertEqual(ws["C2"].data_type, "s")
+                self.assertEqual(ws["C3"].value, "C\n\nD")
+            finally:
+                book.close()
+        self.assertEqual(path.read_bytes(), data)
+
     def test_csv_short_record(self):
         path = self.folder / "short.csv"
         path.write_text('ID,Name,City\n1,"Lee, Pat"\n2,Ann,\n3,,Paris\n4,Sam,Rome,extra\n')

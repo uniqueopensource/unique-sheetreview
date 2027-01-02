@@ -123,12 +123,13 @@ def _csv_delimiter(header):
 
 def _open(path, delimiter):
     if path.suffix.lower() in {".xlsx", ".xlsm"}:
-        return load_workbook(path, keep_vba=False)
+        return load_workbook(path, keep_vba=False), []
     if path.suffix.lower() != ".csv":
         raise ValueError("Supported formats are .csv, .xlsx and .xlsm.")
     book = Workbook()
     ws = book.active
     ws.title = "Data"
+    crlf_cells = []
     with path.open(encoding="utf-8-sig", newline="") as stream:
         if delimiter is None:
             delimiter = _csv_delimiter(stream.readline())
@@ -141,7 +142,9 @@ def _open(path, delimiter):
                     raise ValueError(f"Value exceeds Excel cell limit on row {row_no}.")
                 cell = ws.cell(row_no, col, value)
                 cell.data_type = "s"  # Preserve IDs and literal text, including leading '='.
-    return book
+                if "\r\n" in value:
+                    crlf_cells.append(cell)
+    return book, crlf_cells
 
 
 def _translated_formula(cell, destination):
@@ -244,7 +247,7 @@ def scan(path, *, required=(), unique=(), outliers=(), patterns=None, sheet=None
     patterns = _compile_patterns(patterns)
     spent = Counter()
     source = Path(path)
-    book = _open(source, delimiter)
+    book, crlf_cells = _open(source, delimiter)
     required, unique, outliers = _names(required), _names(unique), _names(outliers)
     findings = []
     for ws in ([book[sheet]] if sheet is not None else book.worksheets):
@@ -324,4 +327,9 @@ def scan(path, *, required=(), unique=(), outliers=(), patterns=None, sheet=None
             if name in outliers:
                 cells = (ws.cell(row, column) for row in range(2, last_record + 1))
                 _check_outliers(cells, flag)
+    # Keep the original CSV text for all rules. The first XLSX serialization
+    # can turn CRLF into two breaks on Windows without lxml.
+    for cell in crlf_cells:
+        cell.value = cell.value.replace("\r\n", "\n")
+        cell.data_type = "s"  # A leading '=' is still literal CSV text.
     return Report(findings, book, source.resolve())
