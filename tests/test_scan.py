@@ -101,6 +101,39 @@ class ScanTests(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             report.save_review_copy(out)
 
+    def test_unique_can_ignore_case_and_surrounding_spaces(self):
+        path = self.folder / "contacts.csv"
+        path.write_text("Email,ID\nann@example.com,AB\n Ann@Example.com ,ab\nANN@example.com,AB\n",
+                        encoding="utf-8")
+        exact = scan(path, unique="Email")
+        self.assertFalse(any(f.code == "unique" for f in exact.findings))
+
+        report = scan(path, unique="Email", normalize_unique=True)
+        matches = [f for f in report.findings if f.code == "unique"]
+        self.assertEqual([f.cell for f in matches], ["A2", "A3", "A4"])
+        self.assertTrue(all("similar" in f.message for f in matches))
+        self.assertIn(("A3", "whitespace"), [(f.cell, f.code) for f in report.findings])
+        reviewed = load_workbook(report.save_review_copy(self.folder / "review.xlsx")).active
+        self.assertEqual(reviewed["A3"].value, " Ann@Example.com ")
+        self.assertIn("similar", reviewed["A3"].comment.text)
+
+    def test_normalized_unique_keeps_types_formulas_and_internal_spaces_distinct(self):
+        book = Workbook()
+        ws = book.active
+        columns = ["Name", "Code", "ID", "Blank", "Formula", "Exact"]
+        ws.append(columns)
+        ws.append(["Straße", "a b", 1, " ", '="yes"', "same"])
+        ws.append(["STRASSE", "ab", "1", "  ", '="YES"', "same"])
+        ws.append([None, None, True])
+        path = self.folder / "values.xlsx"
+        book.save(path)
+
+        report = scan(path, unique=columns, normalize_unique=True)
+        matches = [f for f in report.findings if f.code == "unique"]
+        self.assertEqual([f.cell for f in matches], ["A2", "A3", "F2", "F3"])
+        self.assertIn("similar", matches[0].message)
+        self.assertIn("repeats", matches[2].message)
+
     def test_header_whitespace_keeps_rules_matching_normalized_names(self):
         rows = [[" ID", "Name ", "\tCode ", "Clean", "   "],
                 ["A", "", "BAD", "ok", ""], ["A", "Pat", "OK", "ok", ""]]
